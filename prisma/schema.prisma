@@ -1,0 +1,199 @@
+model Expense {
+  id          String   @id @default(cuid())
+  vehicleId   String
+  type        String
+  value       Float
+  date        DateTime
+  description String?
+  documentUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relacionamento
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@map("expenses")
+}
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      String   @default("DRIVER")
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
+
+  @@map("users")
+}
+
+model Vehicle {
+  id              String   @id @default(cuid())
+  plate           String   @unique
+  brand           String
+  model           String
+  year            Int
+  fuelType        String
+  capacity        Int
+  status          String @default("AVAILABLE")
+  currentOdometer Int
+  renavam         String?
+  chassi          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relacionamentos
+  assignments        Assignment[]
+  maintenanceOrders MaintenanceOrder[]
+  fuelLogs          FuelLog[]
+  odometerReadings  OdometerReading[]
+  documents         Document[]
+  alerts            Alert[]
+  expenses          Expense[]
+
+  @@map("vehicles")
+}
+
+model Driver {
+  id          String   @id @default(cuid())
+  name        String
+  documentId  String   @unique
+  cnhNumber   String   @unique
+  cnhCategory String
+  cnhExpiry   DateTime
+  phone       String
+  email       String
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relacionamentos
+  assignments Assignment[]
+  fuelLogs    FuelLog[]
+  odometerReadings OdometerReading[]
+
+  @@map("drivers")
+}
+
+model Assignment {
+  id         String    @id @default(cuid())
+  vehicleId  String
+  driverId   String
+  startAt    DateTime
+  endAt      DateTime?
+  notes      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  // Relacionamentos
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+  driver   Driver  @relation(fields: [driverId], references: [id])
+
+  @@map("assignments")
+}
+
+model MaintenanceOrder {
+  id               String              @id @default(cuid())
+  vehicleId        String
+  type             String
+  status           String   @default("OPEN")
+  openedAt         DateTime            @default(now())
+  closedAt         DateTime?
+  costParts        Float               @default(0)
+  costLabor        Float               @default(0)
+  odometerAtService Int
+  notes            String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  // Relacionamentos
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@map("maintenance_orders")
+}
+
+model FuelLog {
+  id            String   @id @default(cuid())
+  vehicleId     String
+  driverId      String?
+  date          DateTime
+  station       String
+  liters        Float
+  pricePerLiter Float
+  total         Float
+  odometer      Int
+  filledToFull  Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relacionamentos
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+  driver   Driver?  @relation(fields: [driverId], references: [id])
+
+  @@map("fuel_logs")
+}
+
+model OdometerReading {
+  id        String   @id @default(cuid())
+  vehicleId String
+  userId    String?
+  date      DateTime
+  reading   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relacionamentos
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+  driver   Driver? @relation(fields: [userId], references: [id])
+
+  @@map("odometer_readings")
+}
+
+model Document {
+  id         String        @id @default(cuid())
+  vehicleId  String
+  type       String
+  number     String
+  issueDate  DateTime
+  dueDate    DateTime
+  fileUrl    String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  // Relacionamentos
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@map("documents")
+}
+
+model Alert {
+  id        String      @id @default(cuid())
+  vehicleId String
+  type      String
+  message   String
+  severity  String
+  resolved  Boolean     @default(false)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  // Relacionamentos
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@map("alerts")
+}
+
+// Enums convertidos para strings para compatibilidade com SQLite

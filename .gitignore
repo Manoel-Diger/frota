@@ -1,0 +1,24 @@
+# Dependências
+node_modules/
+
+# Build
+.next/
+out/
+dist/
+
+# Ambiente
+.env
+.env.*
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Prisma
+prisma/dev.db
+prisma/dev.db-journal
+
+# Outros
+.DS_Store
+*.log
